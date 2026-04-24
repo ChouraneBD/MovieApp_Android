@@ -3,12 +3,12 @@ package com.example.moviesapp;
 public class MyMovieData {
     private int id;
     private String movieName;
-    private Integer movieImage;
+    private String movieImage;
     private String  movieDate;
 
     private String description;
 
-    public MyMovieData(int id, String movieName, String movieDate, Integer movieImage) {
+    public MyMovieData(int id, String movieName, String movieDate, String movieImage) {
         this.id = id;
         this.movieName = movieName;
         this.movieDate = movieDate;
@@ -31,7 +31,7 @@ public class MyMovieData {
         this.description = description;
     }
 
-    public Integer getMovieImage() {
+    public String getMovieImage() {
         return movieImage;
     }
 
@@ -51,7 +51,7 @@ public class MyMovieData {
         this.movieDate = movieDate;
     }
 
-    public void setMovieImage(Integer movieImage) {
+    public void setMovieImage(String movieImage) {
         this.movieImage = movieImage;
     }
 }

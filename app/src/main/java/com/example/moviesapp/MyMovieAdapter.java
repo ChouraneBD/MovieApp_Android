@@ -1,23 +1,30 @@
 package com.example.moviesapp;
 
 import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Filter;
+import android.widget.Filterable;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
-
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+import com.bumptech.glide.Glide;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
-public class MyMovieAdapter extends RecyclerView.Adapter<MyMovieAdapter.ViewHolder> {
-    MyMovieData[] myMovieData;
-    Context context;
+public class MyMovieAdapter extends RecyclerView.Adapter<MyMovieAdapter.ViewHolder> implements Filterable {
+    private MyMovieData[] originalMovieData; // Store original movie data
+    private List<MyMovieData> filteredMovieData; // Store filtered movie data
+    private Context context;
 
-    public MyMovieAdapter(MyMovieData[] myMovieData, MainActivity mainActivity) {
-        this.myMovieData = myMovieData;
-        this.context = mainActivity;
+    public MyMovieAdapter(MyMovieData[] myMovieData, Context context) {
+        this.originalMovieData = myMovieData;
+        this.filteredMovieData = new ArrayList<>(Arrays.asList(myMovieData));//
+        this.context = context;
     }
 
 
@@ -33,24 +40,26 @@ public class MyMovieAdapter extends RecyclerView.Adapter<MyMovieAdapter.ViewHold
 
     @Override
     public void onBindViewHolder(@NonNull MyMovieAdapter.ViewHolder holder, int position) {
-        final MyMovieData MyMovieDataList  = myMovieData[position];
-        holder.textViewName.setText(MyMovieDataList.getMovieName());
-        holder.textViewDate.setText(MyMovieDataList.getMovieDate());
-        holder.movieImage.setImageResource(MyMovieDataList.getMovieImage());
+        final MyMovieData movieData = filteredMovieData.get(position);
+        holder.textViewName.setText(movieData.getMovieName());
+        holder.textViewDate.setText(movieData.getMovieDate());
+        Glide.with(context).load("https://image.tmdb.org/t/p/w500" + movieData.getMovieImage()).into(holder.movieImage);
         holder.itemView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Toast.makeText(context, MyMovieDataList.getMovieName(), Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(context, MovieDetailActivity.class);
+                intent.putExtra("movieId", movieData.getId());
+                context.startActivity(intent);
             }
         });
     }
 
     @Override
     public int getItemCount() {
-        return myMovieData.length;
+        return filteredMovieData.size();
     }
 
-    public class ViewHolder extends RecyclerView.ViewHolder {
+    public static class ViewHolder extends RecyclerView.ViewHolder {
         ImageView movieImage;
         TextView textViewName;
         TextView textViewDate;
@@ -61,5 +70,36 @@ public class MyMovieAdapter extends RecyclerView.Adapter<MyMovieAdapter.ViewHold
             textViewName=itemView.findViewById(R.id.textName);
             textViewDate=itemView.findViewById(R.id.textDate);
         }
+
     }
+    @Override
+    public Filter getFilter() {
+        return movieFilter;
+    }
+    private Filter movieFilter = new Filter() {
+        @Override
+        protected FilterResults performFiltering(CharSequence constraint) {
+            List<MyMovieData> filteredList = new ArrayList<>();
+            if (constraint == null || constraint.length() == 0) {
+                filteredList.addAll(Arrays.asList(originalMovieData));
+
+            } else {
+                String filterPattern = constraint.toString().toLowerCase().trim();
+                for (MyMovieData movie : originalMovieData) {
+                    if (movie.getMovieName().toLowerCase().contains(filterPattern)) {
+                        filteredList.add(movie);
+                    }
+                }
+            }
+            FilterResults results = new FilterResults();
+            results.values = filteredList;
+            return results;
+        }
+        @Override
+        protected void publishResults(CharSequence constraint, FilterResults results) {
+            filteredMovieData.clear();
+            filteredMovieData.addAll((List) results.values);
+            notifyDataSetChanged(); // Notify RecyclerView adapter that data set has changed
+        }
+    };
 }
